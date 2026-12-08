@@ -1,6 +1,7 @@
 import { useI18n } from '@/lang'
 import { useTheme } from '@/store/theme/hook'
 import { createStyle, getRowInfo } from '@/utils/tools'
+import { useWindowSize } from '@/utils/hooks'
 import { useEffect, useMemo, useRef } from 'react'
 import { View, FlatList } from 'react-native'
 
@@ -17,7 +18,8 @@ export default ({ list, loading, onSetPath, toParentDir }: {
   const t = useI18n()
   const theme = useTheme()
   const loadingMaskRef = useRef<LoadingMaskType>(null)
-  const rowInfo = useRef(getRowInfo('full'))
+  const windowSize = useWindowSize()
+  const rowInfo = useMemo(() => getRowInfo('full', windowSize), [windowSize])
   const fullRow = useRef({ rowNum: undefined, rowWidth: '100%' } as const)
 
   const ParentItemComponent = useMemo(() => (
@@ -37,15 +39,16 @@ export default ({ list, loading, onSetPath, toParentDir }: {
 
   const ListComponent = useMemo(() => (
     <FlatList
+      key={String(rowInfo.rowNum ?? 1)}
       keyboardShouldPersistTaps={'always'}
       style={styles.list}
       data={list}
-      numColumns={rowInfo.current.rowNum}
-      renderItem={({ item }) => <ListItem item={item} rowInfo={rowInfo.current} onPress={onSetPath} />}
+      numColumns={rowInfo.rowNum}
+      renderItem={({ item }) => <ListItem item={item} rowInfo={rowInfo} onPress={onSetPath} />}
       keyExtractor={item => item.path + '/' + item.name}
       removeClippedSubviews={true}
     />
-  ), [list, onSetPath])
+  ), [list, onSetPath, rowInfo])
 
   // const dirList = useMemo(() => [parentDir, ...list], [list, parentDir])
 

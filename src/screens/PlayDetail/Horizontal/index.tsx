@@ -1,13 +1,12 @@
 import { memo, useEffect } from 'react'
-import { View, AppState } from 'react-native'
+import { Platform, View, AppState } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { screenkeepAwake, screenUnkeepAwake } from '@/utils/nativeModules/utils'
-import StatusBar from '@/components/common/StatusBar'
 import MoreBtn from './MoreBtn'
 
 import Header from './components/Header'
 import { setComponentId } from '@/core/common'
 import { COMPONENT_IDS } from '@/config/constant'
-import PageContent from '@/components/PageContent'
 import commonState, { type InitState as CommonState } from '@/store/common/state'
 
 import Pic from './Pic'
@@ -16,11 +15,10 @@ import Lyric from './Lyric'
 import Player from './Player'
 import { createStyle } from '@/utils/tools'
 import { marginLeftRaw } from './constant'
-import { useStatusbarHeight } from '@/store/common/hook'
 // import MoreBtn from './MoreBtn2'
 
 export default memo(({ componentId }: { componentId: string }) => {
-  const statusBarHeight = useStatusbarHeight()
+  const insets = useSafeAreaInsets()
 
   useEffect(() => {
     setComponentId(COMPONENT_IDS.playDetail, componentId)
@@ -52,26 +50,23 @@ export default memo(({ componentId }: { componentId: string }) => {
   }, [])
 
   return (
-    <PageContent>
-      <StatusBar />
-      <View style={{ ...styles.container, paddingTop: statusBarHeight }}>
-        <View style={styles.left}>
-          <Header />
-          <View style={styles.leftContent}>
-            <MoreBtn />
-            <Pic componentId={componentId} />
-          </View>
-          <Player />
-          {/* <View style={styles.controlBtn} nativeID="pageIndicator">
-            <MoreBtn />
-            <ControlBtn />
-          </View> */}
+    <View style={{ ...styles.container, paddingBottom: Platform.OS === 'ios' ? insets.bottom : 0 }}>
+      <View style={styles.left}>
+        <Header />
+        <View style={styles.leftContent}>
+          <MoreBtn />
+          <Pic componentId={componentId} />
         </View>
-        <View style={styles.right}>
-          <Lyric />
-        </View>
+        <Player />
+        {/* <View style={styles.controlBtn} nativeID="pageIndicator">
+          <MoreBtn />
+          <ControlBtn />
+        </View> */}
       </View>
-    </PageContent>
+      <View style={styles.right}>
+        <Lyric />
+      </View>
+    </View>
   )
 })
 

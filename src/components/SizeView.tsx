@@ -41,8 +41,10 @@ export default memo(() => {
         setStatusbarHeight(height)
       }
       const currentSize = windowSizeTools.getSize()
-      if (currentSize.width != layout.width || currentSize.height != layout.height) {
-        windowSizeTools.setWindowSize(currentSize.width, currentSize.height)
+      const nextWidth = Platform.OS === 'ios' ? size.width : (layout.width || size.width)
+      const nextHeight = Platform.OS === 'ios' ? size.height : (layout.height || size.height)
+      if (currentSize.width != nextWidth || currentSize.height != nextHeight) {
+        windowSizeTools.setWindowSize(nextWidth, nextHeight)
       }
     })
   }, [safeAreaInsets.top])

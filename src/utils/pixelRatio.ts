@@ -5,34 +5,47 @@
  * width:375
  * height:667
  */
-import { PixelRatio } from 'react-native'
+import { Dimensions, PixelRatio } from 'react-native'
 import { windowSizeTools } from './windowSizeTools'
 
 // 高保真的宽度和高度
 const designWidth = 375.0
 const designHeight = 667.0
 
-// 获取屏幕的dp
-const size = windowSizeTools.getSize()
-// console.log('size', size)
-let screenW = size.width
-let screenH = size.height
-if (screenW > screenH) {
-  const temp = screenW
-  screenW = screenH
-  screenH = temp
-}
+let screenW = designWidth
+let screenH = designHeight
 let fontScale = PixelRatio.getFontScale()
 let pixelRatio = PixelRatio.get()
-// 根据dp获取屏幕的px
 let screenPxW = PixelRatio.getPixelSizeForLayoutSize(screenW)
 let screenPxH = PixelRatio.getPixelSizeForLayoutSize(screenH)
-// console.log(screenPxW, screenPxH)
+let scaleW = screenPxW / designWidth
+let scaleH = screenPxH / designHeight
+let scale = Math.min(scaleW, scaleH, 3.1)
 
-const scaleW = screenPxW / designWidth
-const scaleH = screenPxH / designHeight
-const scale = Math.min(scaleW, scaleH, 3.1)
-// console.log(scale)
+const updateScreenMetrics = (size?: { width: number, height: number }) => {
+  const win = size && size.width && size.height
+    ? size
+    : (windowSizeTools.getSize().width ? windowSizeTools.getSize() : Dimensions.get('window'))
+  let w = win.width || designWidth
+  let h = win.height || designHeight
+  if (w > h) {
+    const temp = w
+    w = h
+    h = temp
+  }
+  screenW = w
+  screenH = h
+  fontScale = PixelRatio.getFontScale()
+  pixelRatio = PixelRatio.get()
+  screenPxW = PixelRatio.getPixelSizeForLayoutSize(screenW)
+  screenPxH = PixelRatio.getPixelSizeForLayoutSize(screenH)
+  scaleW = screenPxW / designWidth
+  scaleH = screenPxH / designHeight
+  scale = Math.min(scaleW, scaleH, 3.1)
+}
+
+updateScreenMetrics()
+windowSizeTools.onSizeChanged(updateScreenMetrics)
 
 /**
  * 设置text

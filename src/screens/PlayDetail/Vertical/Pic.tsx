@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
-import { View } from 'react-native'
+import { Platform, View } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 // import { useLayout } from '@/utils/hooks'
 import { createStyle } from '@/utils/tools'
 import { usePlayerMusicInfo } from '@/store/player/hook'
@@ -16,6 +17,7 @@ export default ({ componentId }: { componentId: string }) => {
   const musicInfo = usePlayerMusicInfo()
   const { width: winWidth, height: winHeight } = useWindowSize()
   const statusBarHeight = useStatusbarHeight()
+  const insets = useSafeAreaInsets()
 
   const [animated, setAnimated] = useState(!!commonState.componentIds.playDetail)
   const [pic, setPic] = useState(musicInfo.pic)
@@ -29,13 +31,15 @@ export default ({ componentId }: { componentId: string }) => {
   // console.log('render pic')
 
   const style = useMemo(() => {
-    const imgWidth = Math.min(winWidth * 0.8, (winHeight - statusBarHeight - HEADER_HEIGHT) * 0.5)
+    const usableWidth = winWidth - (Platform.OS === 'ios' ? insets.left + insets.right : 0)
+    const verticalInset = Platform.OS === 'ios' ? insets.top + insets.bottom : statusBarHeight
+    const imgWidth = Math.max(Math.min(usableWidth * 0.8, (winHeight - verticalInset - HEADER_HEIGHT) * 0.48), 100)
     return {
       width: imgWidth,
       height: imgWidth,
       borderRadius: 2,
     }
-  }, [statusBarHeight, winHeight, winWidth])
+  }, [insets.bottom, insets.left, insets.right, insets.top, statusBarHeight, winHeight, winWidth])
 
   return (
     <View style={styles.container}>

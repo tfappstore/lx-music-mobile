@@ -52,7 +52,15 @@ export const readFile = async(path: string, encoding?: Encoding) => FileSystem.r
 export const moveFile = async(fromPath: string, toPath: string) => FileSystem.mv(fromPath, toPath)
 // export const gzipFile = async(fromPath: string, toPath: string) => FileSystem.gzipFile(fromPath, toPath)
 // export const unGzipFile = async(fromPath: string, toPath: string) => FileSystem.unGzipFile(fromPath, toPath)
-export const gzipString = async(data: string, encoding?: Encoding) => { return btoa(String.fromCharCode(...pako.gzip(data))) }
+export const gzipString = async(data: string, encoding?: Encoding) => {
+  const compressed = pako.gzip(data)
+  const chunkSize = 0x8000
+  const chunks: string[] = []
+  for (let offset = 0; offset < compressed.length; offset += chunkSize) {
+    chunks.push(String.fromCharCode(...compressed.subarray(offset, offset + chunkSize)))
+  }
+  return btoa(chunks.join(''))
+}
 export const unGzipString = async(data: string, encoding?: Encoding) => {
   // console.log('unGzipString', data, encoding)
   let buff = Buffer.from(data, 'base64')

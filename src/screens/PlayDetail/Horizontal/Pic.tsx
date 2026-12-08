@@ -1,5 +1,6 @@
 import { memo, useEffect, useState } from 'react'
-import { View } from 'react-native'
+import { Platform, View } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 // import { useLayout } from '@/utils/hooks'
 import { usePlayerMusicInfo } from '@/store/player/hook'
 import { useWindowSize } from '@/utils/hooks'
@@ -18,6 +19,7 @@ export default memo(({ componentId }: { componentId: string }) => {
   const musicInfo = usePlayerMusicInfo()
   const { width: winWidth, height: winHeight } = useWindowSize()
   const statusBarHeight = useStatusbarHeight()
+  const insets = useSafeAreaInsets()
 
   const [animated, setAnimated] = useState(!!commonState.componentIds.playDetail)
   const [pic, setPic] = useState(musicInfo.pic)
@@ -29,10 +31,18 @@ export default memo(({ componentId }: { componentId: string }) => {
     setAnimated(true)
   })
 
-  let imgWidth = Math.min((winWidth * 0.45 - marginLeft - BTN_WIDTH) * 0.76, (winHeight - statusBarHeight - HEADER_HEIGHT) * 0.62)
+  const usableWidth = winWidth - (Platform.OS === 'ios' ? insets.left + insets.right : 0)
+  const verticalInset = Platform.OS === 'ios' ? insets.top + insets.bottom : statusBarHeight
+  const availableHeight = Math.max(winHeight - verticalInset - HEADER_HEIGHT, 160)
+  const heightRatio = winHeight < 520 ? 0.52 : 0.62
+  const contentHeightRatio = winHeight < 520 ? 0.56 : 0.66
+
+  let imgWidth = Math.min((usableWidth * 0.45 - marginLeft - BTN_WIDTH) * 0.76, availableHeight * heightRatio)
   imgWidth -= imgWidth * (global.lx.fontSize - 1) * 0.3
-  let contentHeight = (winHeight - statusBarHeight - HEADER_HEIGHT) * 0.66
+  imgWidth = Math.max(imgWidth, 80)
+  let contentHeight = availableHeight * contentHeightRatio
   contentHeight -= contentHeight * (global.lx.fontSize - 1) * 0.2
+  contentHeight = Math.max(contentHeight, imgWidth)
 
   return (
     <View style={{ ...styles.container, height: contentHeight }}>

@@ -1,6 +1,6 @@
-// import { createStyle } from '@/utils/tools'
 import { useImperativeHandle, forwardRef, useState, useMemo } from 'react'
-import { Modal, TouchableWithoutFeedback, View, type ModalProps as _ModalProps } from 'react-native'
+import { Modal, Platform, TouchableWithoutFeedback, View, type ModalProps as _ModalProps } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useStatusbarHeight } from '@/store/common/hook'
 // import { useWindowSize } from '@/utils/hooks'
 
@@ -56,6 +56,7 @@ export default forwardRef<ModalType, ModalProps>(({
   const [visible, setVisible] = useState(false)
   // const { window: windowSize } = useWindowSize()
   const statusBarHeight = useStatusbarHeight()
+  const insets = useSafeAreaInsets()
   const handleRequestClose = () => {
     if (keyHide) {
       setVisible(false)
@@ -85,6 +86,7 @@ export default forwardRef<ModalType, ModalProps>(({
       transparent={true}
       hardwareAccelerated={true}
       statusBarTranslucent={true}
+      supportedOrientations={['portrait', 'portrait-upside-down', 'landscape', 'landscape-left', 'landscape-right']}
       visible={visible}
       onRequestClose={handleRequestClose}
       {...props}
@@ -92,7 +94,14 @@ export default forwardRef<ModalType, ModalProps>(({
       {/* <StatusBar /> */}
       {/* <View style={{ flex: 1, paddingTop: statusBarPadding ? StatusBar.currentHeight : 0 }}> */}
       <TouchableWithoutFeedback style={{ flex: 1, paddingTop: statusBarPadding ? statusBarHeight : 0 }} onPress={handleBgClose}>
-        <View style={{ flex: 1, backgroundColor: bgColor }}>
+        <View
+          style={{
+            flex: 1,
+            backgroundColor: bgColor,
+            paddingLeft: Platform.OS === 'ios' ? insets.left : 0,
+            paddingRight: Platform.OS === 'ios' ? insets.right : 0,
+          }}
+        >
           {memoChildren}
         </View>
       </TouchableWithoutFeedback>

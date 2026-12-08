@@ -505,7 +505,10 @@ export const createStyle = <T extends StyleSheet.NamedStyles<T>>(styles: T | Sty
 }
 
 export const isHorizontalMode = (width: number, height: number): boolean => {
-  return width / height > 1.2
+  if (!width || !height) return false
+  // 常规横屏（宽高比 > 1.2，覆盖外屏横屏与常规手机横屏）
+  // 或宽屏尺寸（宽度 >= 600pt，覆盖 iPhone Duo 内屏竖/横屏及 iPad 等 Regular 宽度形态）
+  return width / height > 1.2 || width >= 600
 }
 
 
@@ -516,10 +519,9 @@ export interface RowInfo {
 
 export type RowInfoType = 'full' | 'medium'
 
-export const getRowInfo = (type: RowInfoType = 'full'): RowInfo => {
-  const win = windowSizeTools.getSize()
+export const getRowInfo = (type: RowInfoType = 'full', win = windowSizeTools.getSize()): RowInfo => {
   let isMultiRow = isHorizontalMode(win.width, win.height)
-  if (type == 'medium' && win.width / win.height < 1.8) isMultiRow = false
+  if (type == 'medium' && win.width < 760 && win.width / win.height < 1.8) isMultiRow = false
   // console.log('getRowInfo')
   return {
     rowNum: isMultiRow ? 2 : undefined,

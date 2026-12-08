@@ -1,5 +1,6 @@
 import { memo } from 'react'
-import { View } from 'react-native'
+import { Platform, View } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 // import Title from './components/Title'
 import MoreBtn from './components/MoreBtn'
@@ -10,8 +11,15 @@ import { NAV_SHEAR_NATIVE_IDS } from '@/config/constant'
 
 
 export default memo(() => {
+  const insets = useSafeAreaInsets()
   return (
-    <View style={styles.container} nativeID={NAV_SHEAR_NATIVE_IDS.playDetail_player}>
+    <View
+      style={[
+        styles.container,
+        Platform.OS === 'ios' && insets.bottom > 0 ? { paddingBottom: insets.bottom } : null,
+      ]}
+      nativeID={NAV_SHEAR_NATIVE_IDS.playDetail_player}
+    >
       <PlayInfo />
       <ControlBtn />
       <MoreBtn />
