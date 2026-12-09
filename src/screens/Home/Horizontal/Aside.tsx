@@ -11,7 +11,7 @@ import { exitApp, setNavActiveId } from '@/core/common'
 import { BorderWidths } from '@/theme'
 import { useSettingValue } from '@/store/setting/hook'
 
-const NAV_WIDTH = 68
+const NAV_WIDTH = 76
 
 const styles = createStyle({
   container: {
@@ -21,11 +21,12 @@ const styles = createStyle({
     // justifyContent: 'center',
     // padding: 10,
     borderRightWidth: BorderWidths.normal,
+    paddingLeft: 8,
     paddingBottom: 10,
     width: NAV_WIDTH,
   },
   header: {
-    paddingTop: 15,
+    paddingTop: 24,
     paddingBottom: 15,
     flexDirection: 'row',
     justifyContent: 'center',

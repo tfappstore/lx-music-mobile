@@ -62,6 +62,7 @@ const styles = StyleSheet.create({
     flex: 0,
     // backgroundColor: '#ccc',
     flexDirection: 'row',
+    paddingLeft: 12,
     // justifyContent: 'center',
     height: '100%',
   },

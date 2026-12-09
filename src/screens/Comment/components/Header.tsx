@@ -47,6 +47,7 @@ const styles = createStyle({
     flexDirection: 'row',
     alignItems: 'center',
     height: '100%',
+    paddingLeft: 12,
     paddingRight: 40,
     // backgroundColor: 'rgba(255, 255, 255, 0.5)',
   },

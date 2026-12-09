@@ -60,6 +60,7 @@ export default memo(() => {
 const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
+    paddingHorizontal: 10,
     // justifyContent: 'center',
     height: '100%',
   },
